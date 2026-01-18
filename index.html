@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sana Özel Bir Not</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%);
+            font-family: 'Georgia', serif;
+            overflow: hidden;
+            transition: background 1s ease-out;
+            position: relative;
+        }
+
+        /* Yağan Emojiler (Dönenler) */
+        .falling-emoji {
+            position: absolute;
+            top: -100px;
+            user-select: none;
+            pointer-events: none;
+            z-index: 5;
+            animation: fallRotate linear forwards;
+        }
+
+        /* Yağan Yazılar (Dönmeden Düz İnenler) */
+        .falling-text {
+            position: absolute;
+            top: -100px;
+            user-select: none;
+            pointer-events: none;
+            z-index: 6;
+            animation: fallStraight linear forwards;
+            white-space: nowrap;
+            font-weight: bold;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.2);
+        }
+
+        @keyframes fallRotate {
+            to { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        @keyframes fallStraight {
+            to { transform: translateY(110vh); opacity: 0; }
+        }
+
+        #main-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 50px;
+            border-radius: 25px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+            text-align: center;
+            position: relative;
+            z-index: 100;
+            max-width: 400px;
+            cursor: pointer;
+            transition: all 0.6s cubic-bezier(0.2, 0.8, 0.2, 1.2);
+            border: 2px solid #ffab91;
+        }
+
+        .icon { font-size: 90px; margin-bottom: 25px; display: inline-block; animation: pulseIcon 2s infinite ease-in-out; }
+        @keyframes pulseIcon { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+
+        h1 { color: #d81b60; margin: 0; font-size: 2.2rem; }
+        .message { color: #6a1b9a; font-size: 1.2rem; margin: 25px 0; line-height: 1.6; }
+        .btn-text { background: #ff7043; color: white; padding: 15px 30px; border-radius: 50px; font-weight: bold; display: inline-block; }
+
+        #secret-note { display: none; margin-top: 30px; font-weight: bold; font-style: italic; border-top: 1px dashed #ef9a9a; padding-top: 20px; color: #880e4f; }
+        
+        .revealed #main-card { background: linear-gradient(135deg, #f8bbd0 0%, #f48fb1 100%); color: white; border-color: #e91e63; }
+        .revealed .btn-text { display: none; }
+    </style>
+</head>
+<body id="body">
+
+    <div id="main-card" onclick="surprise()">
+        <div class="icon" id="icon">🌸</div>
+        <div id="content-area">
+            <h1 id="title-text">Sana Özel Bir Not</h1>
+            <p class="message" id="intro-message">Bu küçük sürprizi senin için hazırladım...</p>
+            <div class="btn-text" id="btn">Tıklayarak Aç</div>
+            <div id="secret-note">Seninle geçirdiğim her an, kalbime eklenen bir melodi gibi. Varlığın hayatıma anlam katıyor, keşke sen de bana ilgili olsaydın. Seni çok seviyorum! ❤️</div>
+        </div>
+    </div>
+
+    <script>
+        let isRevealed = false;
+
+        function createFallingItem() {
+            if (!isRevealed) return;
+
+            const el = document.createElement('div');
+            const isText = Math.random() < 0.25; // %25 ihtimalle yazı çıksın
+
+            if (isText) {
+                el.className = 'falling-text';
+                el.innerText = "Artık Aliyi Benimse ❤️";
+                el.style.color = "#ffffff";
+                el.style.fontSize = "1.4rem";
+            } else {
+                el.className = 'falling-emoji';
+                const loveItems = ["❤️", "💖", "💘", "🌹", "🌷", "💍", "👩‍❤️‍👨", "😍", "✨", "🔥", "🥰", "💝", "🍭"];
+                el.innerText = loveItems[Math.floor(Math.random() * loveItems.length)];
+                el.style.fontSize = (Math.random() * 2 + 1.5) + "rem";
+            }
+            
+            el.style.left = Math.random() * 100 + 'vw';
+            el.style.animationDuration = (Math.random() * 2 + 2) + 's'; // 2-4 saniye arası (daha hızlı)
+            
+            document.body.appendChild(el);
+            setTimeout(() => { el.remove(); }, 4000);
+        }
+
+        function surprise() {
+            if(isRevealed) return;
+            isRevealed = true;
+
+            const body = document.getElementById('body');
+            const icon = document.getElementById('icon');
+            const title = document.getElementById('title-text');
+            const introMessage = document.getElementById('intro-message');
+            const note = document.getElementById('secret-note');
+            
+            body.classList.add('revealed');
+            body.style.background = "#d81b60"; 
+            
+            icon.innerText = "💖";
+            title.innerText = "Seni Çok Seviyorum Hivnurum!";
+            introMessage.innerText = "Kalbimin derinliklerinden gelen ses:";
+            note.style.display = "block";
+
+            // Şiddetli Havai Fişek Konfeti
+            var duration = 5 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+            var interval = setInterval(function() {
+                var timeLeft = animationEnd - Date.now();
+                if (timeLeft <= 0) return clearInterval(interval);
+                var particleCount = 50 * (timeLeft / duration);
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: Math.random(), y: Math.random() - 0.2 } }));
+            }, 250);
+
+            // Çok Sık Yağmuru Başlat (Her 100ms'de bir - Ekran dolup taşacak!)
+            setInterval(createFallingItem, 100);
+        }
+
+        window.onload = () => {
+            confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 }, colors: ['#f8bbd0'] });
+        };
+    </script>
+</body>
+</html>
